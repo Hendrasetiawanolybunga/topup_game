@@ -3,3 +3,4 @@ asgiref==3.13.0
 sqlparse==0.6.1
 requests==2.34.2
 python-dotenv==1.2.4
+
