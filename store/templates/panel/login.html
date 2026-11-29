@@ -1,0 +1,92 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-950">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login Panel Admin - TopUp Game</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="flex min-h-full items-center justify-center px-4 py-10 text-slate-800 antialiased">
+  <div class="w-full max-w-md">
+    <div class="rounded-2xl border border-slate-800 bg-white p-8 shadow-2xl">
+      <div class="mb-6 text-center">
+        <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-600 text-base font-bold text-white shadow-md">
+          TG
+        </div>
+        <h1 class="text-xl font-bold text-slate-900">Panel Admin TopUp Game</h1>
+        <p class="mt-1 text-sm text-slate-500">Masuk menggunakan akun staf atau administrator.</p>
+      </div>
+
+      {% if messages %}
+        <div class="mb-5 space-y-2">
+          {% for message in messages %}
+            <div class="rounded-lg border px-3.5 py-2.5 text-sm {% if message.tags == 'error' %}border-rose-200 bg-rose-50 text-rose-700{% else %}border-sky-200 bg-sky-50 text-sky-700{% endif %}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if form.non_field_errors %}
+        <div class="mb-5 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
+          {% for error in form.non_field_errors %}
+            <p>{{ error }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" action="{% url 'panel:login' %}" class="space-y-4" data-loading-form novalidate>
+        {% csrf_token %}
+        {% if next %}
+          <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+
+        <div>
+          <label for="{{ form.username.id_for_label }}" class="mb-1.5 block text-sm font-medium text-slate-700">
+            {{ form.username.label }}
+          </label>
+          {{ form.username }}
+          {% if form.username.errors %}
+            <p class="mt-1 text-xs text-rose-600">{{ form.username.errors.0 }}</p>
+          {% endif %}
+        </div>
+
+        <div>
+          <div class="mb-1.5 flex items-center justify-between">
+            <label for="{{ form.password.id_for_label }}" class="block text-sm font-medium text-slate-700">
+              {{ form.password.label }}
+            </label>
+            <button
+              type="button"
+              data-toggle-password="{{ form.password.id_for_label }}"
+              class="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+            >
+              Tampilkan
+            </button>
+          </div>
+          {{ form.password }}
+          {% if form.password.errors %}
+            <p class="mt-1 text-xs text-rose-600">{{ form.password.errors.0 }}</p>
+          {% endif %}
+        </div>
+
+        <button
+          type="submit"
+          data-loading-text="Memverifikasi..."
+          class="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+        >
+          Masuk ke Panel Admin
+        </button>
+      </form>
+    </div>
+
+    <p class="mt-4 text-center text-xs text-slate-400">
+      Akses dibatasi khusus untuk administrator terotorisasi.
+    </p>
+  </div>
+
+  <script src="{% static 'panel/js/admin_panel.js' %}"></script>
+</body>
+</html>
+

@@ -1,0 +1,110 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}TopUp Game Store{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="flex min-h-full flex-col text-slate-800 antialiased">
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
+    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <a href="{% url 'store:catalog' %}" class="flex items-center gap-2.5">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white shadow-sm">
+          TG
+        </span>
+        <div>
+          <span class="block text-sm font-bold tracking-tight text-slate-900">TopUp Game</span>
+          <span class="block text-[11px] text-slate-500">Cepat, Aman &amp; Transparan</span>
+        </div>
+      </a>
+
+      <nav class="hidden items-center gap-2 sm:flex">
+        <a
+          href="{% url 'store:catalog' %}"
+          class="rounded-lg px-3.5 py-2 text-sm font-medium transition {% if active_nav == 'catalog' %}bg-indigo-50 text-indigo-700{% else %}text-slate-600 hover:bg-slate-100 hover:text-slate-900{% endif %}"
+        >
+          Katalog Game
+        </a>
+        <a
+          href="{% url 'store:invoice_lookup' %}"
+          class="rounded-lg px-3.5 py-2 text-sm font-medium transition {% if active_nav == 'invoice' %}bg-indigo-50 text-indigo-700{% else %}text-slate-600 hover:bg-slate-100 hover:text-slate-900{% endif %}"
+        >
+          Cek Invoice
+        </a>
+      </nav>
+
+      <button
+        id="store-menu-btn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="store-mobile-nav"
+        aria-label="Buka navigasi"
+        class="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 sm:hidden"
+      >
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="store-mobile-nav" class="hidden border-t border-slate-200 bg-white px-4 py-3 sm:hidden">
+      <div class="flex flex-col space-y-1">
+        <a
+          href="{% url 'store:catalog' %}"
+          class="rounded-lg px-3 py-2 text-sm font-medium {% if active_nav == 'catalog' %}bg-indigo-50 text-indigo-700{% else %}text-slate-700 hover:bg-slate-100{% endif %}"
+        >
+          Katalog Game
+        </a>
+        <a
+          href="{% url 'store:invoice_lookup' %}"
+          class="rounded-lg px-3 py-2 text-sm font-medium {% if active_nav == 'invoice' %}bg-indigo-50 text-indigo-700{% else %}text-slate-700 hover:bg-slate-100{% endif %}"
+        >
+          Cek Invoice
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    {% if messages %}
+      <div class="mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
+        <div class="space-y-2.5">
+          {% for message in messages %}
+            <div
+              data-store-alert
+              class="flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm shadow-xs {% if message.tags == 'error' %}border-rose-200 bg-rose-50 text-rose-800{% elif message.tags == 'success' %}border-emerald-200 bg-emerald-50 text-emerald-800{% elif message.tags == 'warning' %}border-amber-200 bg-amber-50 text-amber-800{% else %}border-sky-200 bg-sky-50 text-sky-800{% endif %}"
+              role="alert"
+            >
+              <p class="font-medium">{{ message }}</p>
+              <button
+                type="button"
+                data-dismiss-store-alert
+                class="rounded p-0.5 opacity-70 hover:opacity-100"
+                aria-label="Tutup pesan"
+              >
+                &times;
+              </button>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
+      <p>TopUp Game Store &middot; Transaksi tercatat otomatis dengan kode invoice unik.</p>
+      <div class="flex items-center gap-4">
+        <a href="{% url 'store:catalog' %}" class="hover:text-indigo-600">Katalog Game</a>
+        <a href="{% url 'store:invoice_lookup' %}" class="hover:text-indigo-600">Cek Status Invoice</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{% static 'store/js/storefront.js' %}"></script>
+</body>
+</html>
+

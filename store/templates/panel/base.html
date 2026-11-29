@@ -1,0 +1,213 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Panel Admin{% endblock %} - TopUp Game Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="h-full text-slate-800 antialiased">
+  <div id="sidebar-backdrop" class="fixed inset-0 z-30 hidden bg-slate-900/50 backdrop-blur-xs lg:hidden"></div>
+
+  <div class="flex min-h-full">
+    <!-- Sidebar -->
+    <aside
+      id="panel-sidebar"
+      class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-slate-900 text-slate-100 transition-transform duration-200 lg:static lg:translate-x-0"
+    >
+      <div class="flex h-16 items-center justify-between border-b border-slate-800 px-5">
+        <a href="{% url 'panel:dashboard' %}" class="flex items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white shadow-sm">
+            TG
+          </span>
+          <div>
+            <p class="text-sm font-semibold tracking-tight text-white">TopUp Panel</p>
+            <p class="text-[11px] text-slate-400">Custom Store Admin</p>
+          </div>
+        </a>
+        <button
+          id="sidebar-close-btn"
+          type="button"
+          class="rounded-md p-1 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
+          aria-label="Tutup menu"
+        >
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="flex-1 space-y-1 px-3 py-4">
+        <a
+          href="{% url 'panel:dashboard' %}"
+          class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition {% if active_nav == 'dashboard' %}bg-indigo-600 text-white shadow-sm{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}"
+        >
+          <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          Dashboard
+        </a>
+
+        <a
+          href="{% url 'panel:game_list' %}"
+          class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition {% if active_nav == 'games' %}bg-indigo-600 text-white shadow-sm{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}"
+        >
+          <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Manajemen Game
+        </a>
+
+        <a
+          href="{% url 'panel:denomination_list' %}"
+          class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition {% if active_nav == 'denominations' %}bg-indigo-600 text-white shadow-sm{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}"
+        >
+          <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Manajemen Nominal
+        </a>
+
+        <a
+          href="{% url 'panel:order_list' %}"
+          class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition {% if active_nav == 'orders' %}bg-indigo-600 text-white shadow-sm{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}"
+        >
+          <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+          Order &amp; Log
+        </a>
+      </nav>
+
+      <div class="border-t border-slate-800 p-4">
+        <div class="mb-3 flex items-center gap-3">
+          <div class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 text-xs font-semibold uppercase text-indigo-300">
+            {{ request.user.get_username|slice:":2" }}
+          </div>
+          <div class="min-w-0">
+            <p class="truncate text-sm font-medium text-white">{{ request.user.get_username }}</p>
+            <p class="text-xs text-slate-400">
+              {% if request.user.is_superuser %}Superuser{% else %}Staff Admin{% endif %}
+            </p>
+          </div>
+        </div>
+
+        <form method="post" action="{% url 'panel:logout' %}" data-loading-form>
+          {% csrf_token %}
+          <button
+            type="submit"
+            data-loading-text="Keluar..."
+            class="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-rose-600 hover:border-rose-600 hover:text-white"
+          >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+            Keluar (Logout)
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="flex min-w-0 flex-1 flex-col">
+      <header class="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center gap-3">
+          <button
+            id="sidebar-open-btn"
+            type="button"
+            class="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+            aria-label="Buka menu"
+          >
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          <div>
+            <h1 class="text-base font-semibold text-slate-900 sm:text-lg">
+              {% block header_title %}Panel Admin{% endblock %}
+            </h1>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 text-xs text-slate-500">
+          <span class="hidden sm:inline">Masuk sebagai <strong class="text-slate-700">{{ request.user.get_username }}</strong></span>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 sm:p-6 lg:p-8">
+        {% if messages %}
+          <div class="mb-6 space-y-2.5">
+            {% for message in messages %}
+              <div
+                data-alert-box
+                class="flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm shadow-xs {% if message.tags == 'error' %}border-rose-200 bg-rose-50 text-rose-800{% elif message.tags == 'success' %}border-emerald-200 bg-emerald-50 text-emerald-800{% elif message.tags == 'warning' %}border-amber-200 bg-amber-50 text-amber-800{% else %}border-sky-200 bg-sky-50 text-sky-800{% endif %}"
+                role="alert"
+              >
+                <p class="font-medium">{{ message }}</p>
+                <button
+                  type="button"
+                  data-dismiss-alert
+                  class="rounded p-0.5 opacity-70 transition hover:opacity-100"
+                  aria-label="Tutup notifikasi"
+                >
+                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <!-- Shared Delete Confirmation Modal -->
+  <div
+    id="delete-confirm-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="delete-modal-title"
+  >
+    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+      <div class="flex items-start gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-600">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div>
+          <h3 id="delete-modal-title" class="text-base font-semibold text-slate-900">Konfirmasi Hapus</h3>
+          <p id="delete-modal-message" class="mt-1.5 text-sm text-slate-600">
+            Apakah Anda yakin ingin menghapus data ini?
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-end gap-2.5">
+        <button
+          type="button"
+          data-close-delete-modal
+          class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+        >
+          Batal
+        </button>
+        <button
+          id="delete-modal-confirm"
+          type="button"
+          class="rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-rose-700"
+        >
+          Ya, Hapus
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{% static 'panel/js/admin_panel.js' %}"></script>
+</body>
+</html>
+

@@ -1,0 +1,132 @@
+{% extends "store/base.html" %}
+
+{% block title %}Katalog Top Up Game{% endblock %}
+
+{% block content %}
+<section class="border-b border-slate-200 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white">
+  <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+    <div class="max-w-2xl">
+      <span class="inline-flex rounded-full border border-indigo-400/30 bg-indigo-500/20 px-3 py-1 text-xs font-semibold text-indigo-200">
+        Layanan Top Up Resmi &amp; Terstruktur
+      </span>
+      <h1 class="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
+        Top Up Game Favoritmu dalam Hitungan Detik
+      </h1>
+      <p class="mt-3 text-sm text-slate-300 sm:text-base">
+        Pilih game, tentukan nominal yang sesuai, dan pantau status transaksi kapan saja melalui kode invoice.
+      </p>
+    </div>
+
+    <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <form method="get" action="{% url 'store:catalog' %}" class="flex flex-1 gap-2 sm:max-w-md">
+        <input
+          type="text"
+          name="q"
+          value="{{ query }}"
+          placeholder="Cari nama game atau publisher..."
+          class="w-full rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm text-white placeholder-slate-300 backdrop-blur-xs focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400/30"
+        >
+        <button
+          type="submit"
+          class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500"
+        >
+          Cari
+        </button>
+        {% if query %}
+          <a
+            href="{% url 'store:catalog' %}"
+            class="rounded-xl border border-white/20 px-4 py-2.5 text-sm font-medium text-slate-200 hover:bg-white/10"
+          >
+            Reset
+          </a>
+        {% endif %}
+      </form>
+
+      <a
+        href="{% url 'store:invoice_lookup' %}"
+        class="inline-flex items-center justify-center rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20"
+      >
+        Cek Status Invoice &rarr;
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+  <div class="mb-6 flex items-center justify-between">
+    <div>
+      <h2 class="text-xl font-bold text-slate-900">
+        {% if query %}Hasil Pencarian "{{ query }}"{% else %}Daftar Game Tersedia{% endif %}
+      </h2>
+      <p class="mt-1 text-sm text-slate-500">Pilih game untuk melihat pilihan nominal dan membuat pesanan.</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    {% for game in games %}
+      <a
+        href="{% url 'store:game_checkout' game.slug %}"
+        class="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md"
+      >
+        <div>
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-indigo-600/10 text-base font-bold text-indigo-600">
+              {{ game.name|slice:":2"|upper }}
+            </div>
+            {% if game.requires_zone_id %}
+              <span class="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-700">
+                User ID + Zone ID
+              </span>
+            {% else %}
+              <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
+                User ID
+              </span>
+            {% endif %}
+          </div>
+
+          <h3 class="mt-4 text-lg font-bold text-slate-900 group-hover:text-indigo-600">
+            {{ game.name }}
+          </h3>
+          <p class="mt-0.5 text-xs text-slate-500">
+            {{ game.publisher|default:"Publisher Resmi" }}
+          </p>
+        </div>
+
+        <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+          <div>
+            {% if game.min_price %}
+              <p class="text-[11px] text-slate-400">Mulai dari</p>
+              <p class="text-sm font-bold text-slate-900">Rp {{ game.min_price|floatformat:0 }}</p>
+            {% else %}
+              <p class="text-xs text-slate-400">Belum ada nominal aktif</p>
+            {% endif %}
+          </div>
+          <span class="rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition group-hover:bg-indigo-600 group-hover:text-white">
+            {{ game.active_denomination_count }} Paket &rarr;
+          </span>
+        </div>
+      </a>
+    {% empty %}
+      <div class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+        <p class="text-base font-semibold text-slate-800">Tidak ada game aktif yang ditemukan.</p>
+        <p class="mt-1 text-sm text-slate-500">
+          {% if query %}
+            Coba kata kunci lain atau lihat seluruh katalog game yang tersedia.
+          {% else %}
+            Belum ada game aktif di katalog saat ini.
+          {% endif %}
+        </p>
+        {% if query %}
+          <a
+            href="{% url 'store:catalog' %}"
+            class="mt-4 inline-flex rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+          >
+            Lihat Semua Game
+          </a>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+

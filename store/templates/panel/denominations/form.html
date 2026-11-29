@@ -1,0 +1,108 @@
+{% extends "panel/base.html" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+{% block header_title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl">
+  <div class="mb-4">
+    <a
+      href="{% if next %}{{ next }}{% else %}{% url 'panel:denomination_list' %}{% endif %}"
+      class="text-sm font-medium text-slate-600 hover:text-indigo-600"
+    >
+      &larr; Kembali
+    </a>
+  </div>
+
+  <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
+    <h2 class="text-lg font-semibold text-slate-900">{{ page_title }}</h2>
+    <p class="mt-1 text-sm text-slate-500">
+      Atur paket nominal top up, kode SKU provider, dan harga jual.
+    </p>
+
+    {% if form.non_field_errors %}
+      <div class="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        {% for error in form.non_field_errors %}
+          <p>{{ error }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" class="mt-6 space-y-5" data-loading-form>
+      {% csrf_token %}
+      {% if next %}
+        <input type="hidden" name="next" value="{{ next }}">
+      {% endif %}
+
+      <div>
+        <label for="{{ form.game.id_for_label }}" class="mb-1.5 block text-sm font-medium text-slate-700">
+          {{ form.game.label }} <span class="text-rose-500">*</span>
+        </label>
+        {{ form.game }}
+        {% if form.game.errors %}
+          <p class="mt-1 text-xs text-rose-600">{{ form.game.errors.0 }}</p>
+        {% endif %}
+      </div>
+
+      <div>
+        <label for="{{ form.name.id_for_label }}" class="mb-1.5 block text-sm font-medium text-slate-700">
+          {{ form.name.label }} <span class="text-rose-500">*</span>
+        </label>
+        {{ form.name }}
+        {% if form.name.errors %}
+          <p class="mt-1 text-xs text-rose-600">{{ form.name.errors.0 }}</p>
+        {% endif %}
+      </div>
+
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div>
+          <label for="{{ form.provider_sku.id_for_label }}" class="mb-1.5 block text-sm font-medium text-slate-700">
+            {{ form.provider_sku.label }} <span class="text-rose-500">*</span>
+          </label>
+          {{ form.provider_sku }}
+          {% if form.provider_sku.errors %}
+            <p class="mt-1 text-xs text-rose-600">{{ form.provider_sku.errors.0 }}</p>
+          {% endif %}
+        </div>
+
+        <div>
+          <label for="{{ form.price.id_for_label }}" class="mb-1.5 block text-sm font-medium text-slate-700">
+            {{ form.price.label }} <span class="text-rose-500">*</span>
+          </label>
+          {{ form.price }}
+          {% if form.price.errors %}
+            <p class="mt-1 text-xs text-rose-600">{{ form.price.errors.0 }}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <label for="{{ form.is_active.id_for_label }}" class="flex items-start gap-3 cursor-pointer">
+          <div class="pt-0.5">{{ form.is_active }}</div>
+          <div>
+            <span class="block text-sm font-medium text-slate-800">{{ form.is_active.label }}</span>
+            <span class="block text-xs text-slate-500">Hanya nominal aktif yang dapat dipilih pembeli saat membuat order.</span>
+          </div>
+        </label>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 border-t border-slate-200 pt-5">
+        <a
+          href="{% if next %}{{ next }}{% else %}{% url 'panel:denomination_list' %}{% endif %}"
+          class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+        >
+          Batal
+        </a>
+        <button
+          type="submit"
+          data-loading-text="Menyimpan..."
+          class="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+        >
+          {% if is_edit %}Simpan Perubahan{% else %}Simpan Nominal{% endif %}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

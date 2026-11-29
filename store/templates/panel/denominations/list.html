@@ -1,0 +1,188 @@
+{% extends "panel/base.html" %}
+
+{% block title %}Manajemen Nominal{% endblock %}
+{% block header_title %}Manajemen Nominal (Denomination){% endblock %}
+
+{% block content %}
+<div class="space-y-5">
+  <!-- Toolbar -->
+  <div class="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs lg:flex-row lg:items-center lg:justify-between">
+    <form method="get" class="flex flex-1 flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+      <input
+        type="text"
+        name="q"
+        value="{{ query }}"
+        placeholder="Cari nama paket, SKU, atau game..."
+        class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 sm:w-64"
+      >
+      <select
+        name="game"
+        class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+      >
+        <option value="">Semua Game</option>
+        {% for g in games %}
+          <option value="{{ g.pk }}" {% if game_id == g.pk|stringformat:"s" %}selected{% endif %}>
+            {{ g.name }}
+          </option>
+        {% endfor %}
+      </select>
+      <select
+        name="status"
+        class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+      >
+        <option value="all" {% if status == 'all' %}selected{% endif %}>Semua Status</option>
+        <option value="active" {% if status == 'active' %}selected{% endif %}>Hanya Aktif</option>
+        <option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Hanya Nonaktif</option>
+      </select>
+      <div class="flex items-center gap-2">
+        <button
+          type="submit"
+          class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+        >
+          Filter
+        </button>
+        {% if query or game_id or status != 'all' %}
+          <a
+            href="{% url 'panel:denomination_list' %}"
+            class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
+          >
+            Reset
+          </a>
+        {% endif %}
+      </div>
+    </form>
+
+    <a
+      href="{% url 'panel:denomination_create' %}{% if game_id %}?game={{ game_id }}&next={{ request.get_full_path|urlencode }}{% endif %}"
+      class="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+    >
+      + Tambah Nominal
+    </a>
+  </div>
+
+  <!-- Table -->
+  <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 text-sm">
+        <thead class="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-500">
+          <tr>
+            <th class="px-5 py-3.5">Game</th>
+            <th class="px-5 py-3.5">Nama Paket / Nominal</th>
+            <th class="px-5 py-3.5">Provider SKU</th>
+            <th class="px-5 py-3.5">Harga</th>
+            <th class="px-5 py-3.5">Order</th>
+            <th class="px-5 py-3.5">Status</th>
+            <th class="px-5 py-3.5 text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 bg-white">
+          {% for denom in page_obj %}
+            <tr class="hover:bg-slate-50">
+              <td class="whitespace-nowrap px-5 py-3.5">
+                <span class="font-medium text-slate-900">{{ denom.game.name }}</span>
+                {% if not denom.game.is_active %}
+                  <span class="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
+                    Game Nonaktif
+                  </span>
+                {% endif %}
+              </td>
+              <td class="px-5 py-3.5 font-semibold text-slate-900">{{ denom.name }}</td>
+              <td class="whitespace-nowrap px-5 py-3.5 font-mono text-xs text-slate-600">
+                {{ denom.provider_sku }}
+              </td>
+              <td class="whitespace-nowrap px-5 py-3.5 font-semibold text-slate-900">
+                Rp {{ denom.price|floatformat:2 }}
+              </td>
+              <td class="whitespace-nowrap px-5 py-3.5 text-slate-600">
+                {{ denom.order_count }}
+              </td>
+              <td class="whitespace-nowrap px-5 py-3.5">
+                {% if denom.is_active %}
+                  <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                    Aktif
+                  </span>
+                {% else %}
+                  <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
+                    <span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span>
+                    Nonaktif
+                  </span>
+                {% endif %}
+              </td>
+              <td class="whitespace-nowrap px-5 py-3.5 text-right">
+                <div class="inline-flex items-center justify-end gap-1.5">
+                  <a
+                    href="{% url 'panel:denomination_edit' denom.pk %}?next={{ request.get_full_path|urlencode }}"
+                    class="rounded-md border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-medium text-indigo-700 hover:bg-indigo-100"
+                  >
+                    Edit
+                  </a>
+                  <form method="post" action="{% url 'panel:denomination_toggle_active' denom.pk %}" class="inline" data-loading-form>
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button
+                      type="submit"
+                      data-loading-text="..."
+                      class="rounded-md border px-2.5 py-1.5 text-xs font-medium {% if denom.is_active %}border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100{% else %}border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100{% endif %}"
+                    >
+                      {% if denom.is_active %}Nonaktifkan{% else %}Aktifkan{% endif %}
+                    </button>
+                  </form>
+                  <form
+                    method="post"
+                    action="{% url 'panel:denomination_delete' denom.pk %}"
+                    class="inline"
+                    data-confirm-delete
+                    data-confirm-title="Hapus Nominal"
+                    data-confirm-message="Hapus nominal '{{ denom.name }}' ({{ denom.game.name }})? Jika sudah dipakai order, penghapusan akan ditolak."
+                  >
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button
+                      type="submit"
+                      class="rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100"
+                    >
+                      Hapus
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="7" class="px-5 py-10 text-center text-sm text-slate-500">
+                Tidak ada nominal yang sesuai filter.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+      <div class="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-5 py-3 text-xs text-slate-600">
+        <span>Halaman {{ page_obj.number }} dari {{ page_obj.paginator.num_pages }} (Total {{ page_obj.paginator.count }} nominal)</span>
+        <div class="flex items-center gap-2">
+          {% if page_obj.has_previous %}
+            <a
+              href="?q={{ query|urlencode }}&game={{ game_id|urlencode }}&status={{ status|urlencode }}&page={{ page_obj.previous_page_number }}"
+              class="rounded-md border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Sebelumnya
+            </a>
+          {% endif %}
+          {% if page_obj.has_next %}
+            <a
+              href="?q={{ query|urlencode }}&game={{ game_id|urlencode }}&status={{ status|urlencode }}&page={{ page_obj.next_page_number }}"
+              class="rounded-md border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Berikutnya
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
